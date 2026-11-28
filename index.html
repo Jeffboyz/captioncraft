@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CaptionCraft — AI Captions for Online Sellers</title>
+<meta name="description" content="CaptionCraft turns a product photo into marketplace-ready captions, titles and hashtags using Firebase AI Logic (Gemini). Built for the #BuildHybridAI 2026 hackathon.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✍️</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="34" height="34"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="12" fill="url(#lg)"/><path d="M14 30c4-8 8-12 12-12 3 0 4 2 4 4 0 5-6 8-11 8l-5 5 1-5z" fill="#fff" opacity=".92"/><circle cx="32" cy="32" r="2.4" fill="#fff"/></svg>
+    </div>
+    <div>
+      <h1>CaptionCraft</h1>
+      <p class="tagline">Product photo in. Selling captions out.</p>
+    </div>
+  </div>
+  <div class="mode-badge" id="modeBadge" title="Generation backend status">Checking backend…</div>
+</header>
+
+<main class="layout">
+  <!-- ============ INPUT PANEL ============ -->
+  <section class="panel input-panel" aria-label="Product input">
+    <h2>1 · Your product</h2>
+
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a product photo">
+      <input type="file" id="photoInput" accept="image/*" hidden>
+      <div class="dz-empty" id="dzEmpty">
+        <div class="dz-icon">📷</div>
+        <p><strong>Drop a product photo</strong> or click to upload</p>
+        <span>JPG / PNG — stays in your browser, sent only to Gemini when you generate</span>
+      </div>
+      <img id="photoPreview" alt="Product preview" hidden>
+      <button type="button" class="dz-remove" id="removePhoto" hidden aria-label="Remove photo">✕</button>
+    </div>
+
+    <p class="samples-label">No photo handy? Try a sample product:</p>
+    <div class="samples" id="samples"></div>
+
+    <label class="field">
+      <span>Product name</span>
+      <input type="text" id="productName" placeholder="e.g. Lavender Scented Candle 200g" maxlength="80">
+    </label>
+
+    <label class="field">
+      <span>Short description <em>(materials, size, key benefits)</em></span>
+      <textarea id="productDesc" rows="3" maxlength="400" placeholder="e.g. Hand-poured soy wax candle, 45-hour burn time, calming lavender scent for bedroom and workspace"></textarea>
+    </label>
+
+    <div class="field">
+      <span class="field-label">Tone</span>
+      <div class="pills" id="tonePills" role="radiogroup" aria-label="Caption tone">
+        <button type="button" class="pill active" data-tone="playful">😄 Playful</button>
+        <button type="button" class="pill" data-tone="professional">💼 Professional</button>
+        <button type="button" class="pill" data-tone="minimalist">🌿 Minimalist</button>
+        <button type="button" class="pill" data-tone="promo">🔥 Promo</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Output language</span>
+      <div class="pills" id="langPills" role="radiogroup" aria-label="Output language">
+        <button type="button" class="pill active" data-lang="en">English</button>
+        <button type="button" class="pill" data-lang="id">Bahasa Indonesia</button>
+      </div>
+    </div>
+
+    <button type="button" class="generate-btn" id="generateBtn">
+      <span class="gb-label">✨ Generate captions</span>
+      <span class="gb-spinner" hidden></span>
+    </button>
+    <p class="gen-status" id="genStatus" aria-live="polite"></p>
+  </section>
+
+  <!-- ============ RESULTS PANEL ============ -->
+  <section class="panel results-panel" aria-label="Generated results">
+    <h2>2 · Your listing kit</h2>
+
+    <div class="empty-state" id="emptyState">
+      <div class="es-icon">🪄</div>
+      <p>Your AI-generated <strong>title, 3 caption variants and hashtags</strong> will appear here.</p>
+      <p class="es-sub">Powered by Firebase AI Logic · Gemini — with on-device-ready hybrid architecture.</p>
+    </div>
+
+    <div id="results" hidden>
+      <div class="analysis" id="analysisBox"></div>
+
+      <div class="result-block">
+        <div class="rb-head"><h3>📌 Marketplace title</h3>
+          <button type="button" class="copy-btn" data-copy-target="titleText">Copy</button></div>
+        <p class="title-text" id="titleText"></p>
+      </div>
+
+      <div class="result-block">
+        <div class="rb-head"><h3>💬 Caption variants</h3></div>
+        <div id="captionList"></div>
+      </div>
+
+      <div class="result-block">
+        <div class="rb-head"><h3>#️⃣ Hashtags</h3>
+          <button type="button" class="copy-btn" data-copy-target="hashtagText">Copy all</button></div>
+        <p class="hashtag-text" id="hashtagText"></p>
+        <div class="chips" id="hashtagChips"></div>
+      </div>
+    </div>
+
+    <div class="history" id="historyBox">
+      <div class="rb-head"><h3>🕘 History</h3>
+        <button type="button" class="clear-btn" id="clearHistory">Clear all</button></div>
+      <p class="history-empty" id="historyEmpty">Nothing yet — your generations are saved on this device.</p>
+      <ul class="history-list" id="historyList"></ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>CaptionCraft — built for <strong>#BuildHybridAI 2026</strong> (Google / Firebase × Devpost) · Target: Best Web/Chrome ·
+  Uses <strong>Firebase AI Logic</strong> (Gemini) with a transparent demo mode when no Firebase project is connected.</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="mock-ai.js"></script>
+<script type="module" src="firebase-ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
